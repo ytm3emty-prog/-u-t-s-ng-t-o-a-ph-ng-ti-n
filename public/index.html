@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17675b">
+  <title>CreatorVault · Mô phỏng tài trợ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%2317675b'/%3E%3Cpath d='M28 13H18a7 7 0 0 0 0 14h10M28 20H18' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Đến kết quả</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="CreatorVault, trang chính">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11"/><path d="M28 13H18a7 7 0 0 0 0 14h10M28 20H18"/></svg>
+      <span><strong>CreatorVault</strong><span>Tài trợ dự án sáng tạo</span></span>
+    </a>
+    <div class="header-actions"><span class="environment"><i></i>Mô phỏng cục bộ</span><button id="open-help" class="quiet" type="button" aria-haspopup="dialog">Về mô hình</button></div>
+  </header>
+
+  <main class="app-layout">
+    <aside class="panel controls" aria-labelledby="settings-title">
+      <div class="section-head"><h2 id="settings-title">Thiết lập</h2><span class="unit-label">Đơn vị tiền mô phỏng</span></div>
+      <form id="config-form">
+        <label for="preset">Kịch bản</label>
+        <select id="preset">
+          <optgroup label="Lựa chọn chiến lược">
+            <option value="nash">Tái cơ cấu chiến lược</option>
+          </optgroup>
+          <optgroup label="Quy mô nhà đầu tư">
+            <option value="community20">20 nhà đầu tư · vốn 280/người</option>
+            <option value="community40">40 nhà đầu tư · vốn 140/người</option>
+            <option value="community20-none">20 nhà đầu tư · không gia hạn</option>
+          </optgroup>
+          <optgroup label="Đối chiếu · 8 nhà đầu tư">
+            <option value="extension6">Gia hạn 6 tháng · vốn 700</option>
+            <option value="extension3">Gia hạn 3 tháng · vốn 700</option>
+            <option value="none">Không gia hạn · vốn 700</option>
+            <option value="extension6-tight">Gia hạn 6 tháng · vốn 300</option>
+            <option value="none-tight">Không gia hạn · vốn 300</option>
+          </optgroup>
+          <optgroup label="Thị trường · 8 nhà đầu tư">
+            <option value="stress">Có cú sốc thanh khoản</option>
+            <option value="baseline">Không có cú sốc</option>
+            <option value="hub">Mạng tập trung</option>
+            <option value="fixed">Thu hồi cố định</option>
+            <option value="illiquid">Thanh khoản thấp</option>
+          </optgroup>
+          <option value="custom" disabled>Tùy chỉnh</option>
+        </select>
+        <div class="two">
+          <div><label for="seed">Seed</label><input id="seed" name="seed" type="number" min="0" max="2147483647" required></div>
+          <div><label for="months">Thời gian (tháng)</label><input id="months" name="months" type="number" min="36" max="240" required></div>
+        </div>
+
+        <fieldset class="policy-fields">
+          <legend>Gia hạn</legend>
+          <label class="sr-only" for="extensionPolicy">Chính sách gia hạn</label>
+          <select id="extensionPolicy" name="extensionPolicy"><option value="conditional">Có điều kiện · một lần</option><option value="none">Không gia hạn</option></select>
+          <div class="two">
+            <div><label for="extensionMonths">Thêm (tháng)</label><input id="extensionMonths" name="extensionMonths" type="number" min="1" max="24" required></div>
+            <div><label for="extensionMinProgress">Ngưỡng tiến độ</label><input id="extensionMinProgress" name="extensionMinProgress" type="number" min="0" max="1" step="0.05" aria-describedby="progress-hint" required></div>
+          </div>
+          <small id="progress-hint">0,8 = 80% tiến độ. Tổng nợ giữ nguyên.</small>
+        </fieldset>
+
+        <details class="setting-group">
+          <summary>Khoản vay</summary>
+          <div class="details-body">
+            <div class="two">
+              <div><label for="principal">Gốc vay</label><input id="principal" name="principal" type="number" min="1" max="1000" required></div>
+              <div><label for="termMonths">Kỳ hạn (tháng)</label><input id="termMonths" name="termMonths" type="number" min="1" max="120" required></div>
+            </div>
+            <label for="repaymentRatio">Tổng phải trả / gốc</label><input id="repaymentRatio" name="repaymentRatio" type="number" min="1" max="3" step="0.05" aria-describedby="repayment-hint" required>
+            <small id="repayment-hint">1,3: vay 100, trả 130 cho cả kỳ.</small>
+            <label for="investorCapital">Vốn cơ sở / nhà đầu tư</label><input id="investorCapital" name="investorCapital" type="number" min="0" max="10000" required>
+            <label for="originationEndMonth">Tháng cuối cấp vốn mới</label><input id="originationEndMonth" name="originationEndMonth" type="number" min="-1" max="240" aria-describedby="cutoff-hint" required>
+            <small id="cutoff-hint">−1: cấp vốn đến cuối mô phỏng.</small>
+            <label for="discountRateAnnual">Chiết khấu / năm</label><input id="discountRateAnnual" name="discountRateAnnual" type="number" min="0" max="1" step="0.01" aria-describedby="discount-hint" required>
+            <small id="discount-hint">0,08 = 8%. Chỉ dùng để đo dòng tiền.</small>
+          </div>
+        </details>
+
+        <details class="setting-group">
+          <summary>Quyết định đáo hạn</summary>
+          <div class="details-body">
+            <label for="settlementMode">Cơ chế quyết định</label>
+            <select id="settlementMode" name="settlementMode"><option value="myopic">Quy tắc trả nợ</option><option value="nash">Tái cơ cấu chiến lược</option></select>
+            <label for="restructuringDiscount">Tỷ lệ giảm nợ đề xuất</label>
+            <input id="restructuringDiscount" name="restructuringDiscount" type="number" min="0" max="0.95" step="0.05" aria-describedby="restructuring-hint" required>
+            <small id="restructuring-hint">0,2 = giảm 20%. Chỉ áp dụng khi chọn tái cơ cấu.</small>
+          </div>
+        </details>
+
+        <details class="setting-group">
+          <summary>Tác nhân và mạng lưới</summary>
+          <div class="details-body">
+            <label for="initialDevelopers">Studio ban đầu</label><input id="initialDevelopers" name="initialDevelopers" type="number" min="1" max="200" required>
+            <div class="two">
+              <div><label for="investors">Nhà đầu tư</label><input id="investors" name="investors" type="number" min="1" max="100" required></div>
+              <div><label for="buyers">Người mua</label><input id="buyers" name="buyers" type="number" min="1" max="100" required></div>
+            </div>
+            <label for="linksPerDeveloper">Liên kết / studio</label><input id="linksPerDeveloper" name="linksPerDeveloper" type="number" min="1" max="100" required>
+            <label for="topology">Cấu trúc mạng</label><select id="topology" name="topology"><option value="distributed">Phân tán</option><option value="hub">Tập trung</option></select>
+            <div class="two">
+              <div><label for="cohortSize">Studio / đợt mới</label><input id="cohortSize" name="cohortSize" type="number" min="0" max="100" required></div>
+              <div><label for="cohortEvery">Mỗi (tháng)</label><input id="cohortEvery" name="cohortEvery" type="number" min="1" max="120" required></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="setting-group">
+          <summary>Thị trường</summary>
+          <div class="details-body">
+            <div class="two">
+              <div><label for="shockMonth">Tháng có sốc</label><input id="shockMonth" name="shockMonth" type="number" min="0" max="240" required></div>
+              <div><label for="shockDuration">Kéo dài (tháng)</label><input id="shockDuration" name="shockDuration" type="number" min="0" max="120" required></div>
+            </div>
+            <label class="range-label" for="shockSeverity">Giảm thanh khoản <output id="shock-label" for="shockSeverity"></output></label>
+            <input id="shockSeverity" name="shockSeverity" type="range" min="0" max="1" step="0.05">
+            <label for="buyerInitialCash">Tiền cơ sở / người mua</label><input id="buyerInitialCash" name="buyerInitialCash" type="number" min="0" max="10000" required>
+            <label for="buyerRefill">Bổ sung / người mua / tháng</label><input id="buyerRefill" name="buyerRefill" type="number" min="0" max="1000" step="0.1" required>
+            <label for="resaleMode">Cơ chế bán tài nguyên</label><select id="resaleMode" name="resaleMode"><option value="market">Thị trường</option><option value="fixed">Thu hồi cố định (đối chứng)</option></select>
+            <label for="fixedRecovery">Giá thu hồi cố định</label><input id="fixedRecovery" name="fixedRecovery" type="number" min="0" max="1000" required>
+          </div>
+        </details>
+        <div class="apply-controls"><p id="config-status" class="form-status" role="status" hidden>Có thay đổi chưa áp dụng</p><button id="apply-config" class="primary full" type="submit">Áp dụng và đặt lại</button></div>
+      </form>
+    </aside>
+
+    <section id="workspace" class="workspace" aria-label="Kết quả mô phỏng" tabindex="-1">
+      <div class="workspace-heading"><div><p class="eyebrow">Bảng điều khiển</p><h1>Mô phỏng tài trợ</h1></div><span id="phase-label" class="phase">Đang kết nối</span></div>
+      <div class="panel runbar">
+        <div class="time-display"><span class="muted">Thời gian</span><strong id="month-label">Đang tải…</strong></div>
+        <div class="actions"><button id="step" disabled>+1 tháng</button><button id="step-year" disabled>+12 tháng</button><button id="play" disabled>Tự chạy</button><button id="run" class="primary" disabled>Chạy hết</button></div>
+        <progress id="progress" value="0" max="162" aria-label="Tiến độ mô phỏng"></progress>
+      </div>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <p id="research-status" class="research-status" role="status" aria-live="polite" hidden></p>
+      <nav class="tabs" role="tablist" aria-label="Nội dung mô phỏng">
+        <button id="tab-overview" role="tab" aria-selected="true" aria-controls="view-overview" type="button" data-view="overview">Tổng quan</button>
+        <button id="tab-records" role="tab" aria-selected="false" aria-controls="view-records" tabindex="-1" type="button" data-view="records">Hợp đồng</button>
+        <button id="tab-network" role="tab" aria-selected="false" aria-controls="view-network" tabindex="-1" type="button" data-view="network">Mạng lưới</button>
+        <button id="tab-strategy" role="tab" aria-selected="false" aria-controls="view-strategy" tabindex="-1" type="button" data-view="strategy">Chiến lược</button>
+        <button id="tab-compare" role="tab" aria-selected="false" aria-controls="view-compare" tabindex="-1" type="button" data-view="compare">So sánh</button>
+      </nav>
+
+      <div id="view-overview" class="tab-view" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+        <div id="metrics" class="metrics"></div>
+        <div class="chart-grid">
+          <article class="panel chart-panel"><div class="section-head"><h2>Thanh toán khoản vay</h2><span class="unit-label">Số khoản · lũy kế</span></div><div id="chart-defaults" class="chart"></div></article>
+          <article class="panel chart-panel"><div class="section-head"><h2>Dòng vốn</h2><span class="unit-label">Đơn vị tiền mô phỏng</span></div><div id="chart-capital" class="chart"></div></article>
+        </div>
+        <details class="panel analysis-details">
+          <summary>Phân tích chi tiết</summary>
+          <div class="details-body">
+            <div id="secondary-metrics" class="secondary-metrics"></div>
+            <div class="chart-grid">
+              <article class="chart-panel"><div class="section-head"><h2>Tài nguyên</h2><span class="unit-label">Số tài nguyên</span></div><div id="chart-inventory" class="chart"></div></article>
+              <article class="chart-panel"><div class="section-head"><h2>Cấp vốn và hoàn thành</h2><span class="unit-label">Tỷ lệ</span></div><div id="chart-funding" class="chart"></div></article>
+              <article class="chart-panel"><div class="section-head"><h2>Gia hạn</h2><span class="unit-label">Số khoản</span></div><div id="chart-extensions" class="chart"></div></article>
+              <article class="chart-panel"><div class="section-head"><h2>Dòng tiền chiết khấu</h2><span class="unit-label">Đơn vị tiền mô phỏng</span></div><div id="chart-discounted" class="chart"></div></article>
+            </div>
+            <p id="accounting-note" class="footnote"></p>
+          </div>
+        </details>
+      </div>
+
+      <div id="view-records" class="tab-view" role="tabpanel" aria-labelledby="tab-records" tabindex="0" hidden>
+        <article class="panel">
+          <div class="section-head"><div><h2>Dữ liệu</h2><p id="entity-count" class="muted"></p></div><select id="entity-kind" aria-label="Loại dữ liệu"><option value="loans">Khoản vay</option><option value="assets">Tài nguyên</option><option value="developers">Studio</option><option value="investors">Nhà đầu tư</option><option value="buyers">Người mua</option></select></div>
+          <div id="entity-table" class="table-scroll"></div>
+        </article>
+        <article class="panel">
+          <div class="section-head"><h2>Hoạt động gần đây</h2><div class="actions"><a class="button quiet" href="/api/history.csv" download>Xuất CSV</a><a class="button quiet" href="/api/export.json" download>Xuất JSON</a></div></div>
+          <ol id="events" class="events"></ol>
+        </article>
+      </div>
+
+      <div id="view-network" class="tab-view" role="tabpanel" aria-labelledby="tab-network" tabindex="0" hidden>
+        <article class="panel network-panel">
+          <div class="section-head"><div><h2>Mạng tiếp cận vốn</h2><p id="network-note" class="muted"></p></div></div>
+          <div id="network"></div>
+          <div class="network-key"><span><i class="node investor"></i>Nhà đầu tư</span><span><i class="node studio"></i>Studio</span><span><i class="swatch extended"></i>Đang gia hạn</span><span><i class="swatch defaulted"></i>Vỡ nợ</span></div>
+          <p class="footnote">Chọn một nút để xem chi tiết. Đường nối thể hiện khả năng tiếp cận vốn.</p>
+        </article>
+      </div>
+
+      <div id="view-strategy" class="tab-view" role="tabpanel" aria-labelledby="tab-strategy" tabindex="0" hidden>
+        <article class="panel">
+          <div class="section-head"><div><h2>Tái cơ cấu tại đáo hạn</h2><p id="game-mode-note" class="muted"></p></div></div>
+          <p class="footnote">Nhà đầu tư chọn giữ nguyên nghĩa vụ hoặc đề nghị giảm nợ. Studio quan sát đề nghị rồi chọn thanh toán hay giao tài nguyên.</p>
+          <div id="game-metrics" class="secondary-metrics game-metrics"></div>
+          <label for="game-source">Tình huống phân tích</label>
+          <select id="game-source"><option value="example">Ví dụ điều chỉnh</option></select>
+          <p id="game-source-note" class="footnote"></p>
+          <form id="game-example-form" class="game-example-form" aria-describedby="game-example-note">
+            <div class="game-inputs">
+              <div><label for="game-cash">Tiền studio (C)</label><input id="game-cash" name="cash" type="number" min="0" max="1000000" step="0.01" value="200" required></div>
+              <div><label for="game-debt">Nợ hiện tại (D)</label><input id="game-debt" name="debt" type="number" min="0.01" max="1000000" step="0.01" value="130" required></div>
+              <div><label for="game-retention">Lợi ích giữ tài nguyên (V)</label><input id="game-retention" name="retentionValue" type="number" min="0" max="1000000" step="0.01" value="115" required></div>
+              <div><label for="game-recovery">Thu hồi dự báo (R)</label><input id="game-recovery" name="recoveryEstimate" type="number" min="0" max="1000000" step="0.01" value="80" required></div>
+              <div><label for="game-discount">Tỷ lệ giảm nợ</label><input id="game-discount" name="restructuringDiscount" type="number" min="0" max="0.95" step="0.05" value="0.2" required></div>
+            </div>
+            <div class="game-form-actions"><p id="game-example-note" class="footnote">Ví dụ độc lập, không thay đổi lượt mô phỏng.</p><button id="game-analyze" class="primary" type="submit">Phân tích tình huống</button></div>
+          </form>
+          <p id="game-form-status" class="footnote" role="status" aria-live="polite"></p>
+        </article>
+        <article class="panel game-result">
+          <div class="section-head"><h2>Cân bằng được chọn</h2><span id="game-equilibrium-count" class="data-badge"></span></div>
+          <p id="game-selected" class="game-selected" aria-live="polite">Đang tải tình huống…</p>
+          <p id="game-payoffs" class="muted"></p>
+          <h3>Ma trận lợi ích</h3>
+          <p class="footnote">Mỗi ô ghi (lợi ích studio; lợi ích nhà đầu tư). Chiến lược studio ghi phản ứng khi giữ nợ / khi giảm nợ. Hành động trả không đủ tiền bị loại.</p>
+          <div id="game-matrix" class="table-scroll"></div>
+          <h3>Các cân bằng Nash thuần</h3>
+          <div id="game-equilibria" class="table-scroll"></div>
+          <details class="inline-help"><summary>Cách đọc cân bằng</summary><p>Nash: không bên nào tăng lợi ích khi tự đổi chiến lược và giữ chiến lược bên kia. Cân bằng hoàn hảo từng trò chơi con (SPE) còn đòi hỏi studio phản ứng tối ưu ở cả đề nghị không được chọn.</p><p>Khi lợi ích bằng nhau, mô hình chọn studio thanh toán nếu đủ tiền, rồi ưu tiên giữ nghĩa vụ gốc cho nhà đầu tư. Có thể có nhiều cân bằng; kết quả được chọn là một đại diện. Ma trận này liệt kê các cân bằng chiến lược thuần.</p><p id="game-deviation-note"></p><p>Đây là trò chơi cục bộ có thông tin đầy đủ, với lợi ích giữ tài nguyên và thu hồi dự báo cho trước. Không phải cân bằng của toàn bộ ABM. Thu hồi dự báo và phần giảm nợ không được cộng thành tiền thực.</p><p>Trong lượt mô phỏng, thu hồi dự báo lấy chào giá và ngân sách người mua tại thời điểm quyết định. Nhiều khoản trong cùng tháng có thể cùng dùng một mức dự báo, nên đó không phải cam kết giá bán thực tế.</p></details>
+        </article>
+      </div>
+
+      <div id="view-compare" class="tab-view" role="tabpanel" aria-labelledby="tab-compare" tabindex="0" hidden>
+        <article class="panel">
+          <div class="section-head"><div><h2>So sánh kịch bản</h2><p id="experiment-note" class="muted" aria-live="polite">Đang tải kết quả…</p></div><span class="data-badge">Dữ liệu đã lưu</span></div>
+          <div class="comparison-controls"><div><label class="sr-only" for="experiment-set">Bộ thí nghiệm</label><select id="experiment-set"><option value="extensions">Gia hạn · 162 tháng</option><option value="legacy">Bộ gốc · 120 tháng</option><option value="nash">Tái cơ cấu · Nash</option></select></div><div><label class="sr-only" for="experiment-metric">Chỉ số so sánh</label><select id="experiment-metric"><option value="completedProjects">Dự án hoàn thành</option></select></div></div>
+          <p id="experiment-population-note" class="footnote">Bộ kết quả dùng 8 nhà đầu tư mỗi kịch bản, độc lập với lượt mô phỏng hiện tại.</p>
+          <p id="experiment-metric-note" class="footnote" hidden></p>
+          <div id="experiment-table" class="table-scroll"></div>
+          <h3 class="table-title">Chênh lệch theo cặp</h3>
+          <div id="experiment-effects" class="table-scroll"></div>
+          <details class="inline-help"><summary>Cách đọc kết quả</summary><p>Chênh lệch = chính sách thử − tham chiếu, ghép cùng seed. Bộ gia hạn chỉ so sánh các chính sách cùng mức vốn. Các tỷ lệ dùng đơn vị điểm phần trăm khi lấy chênh lệch.</p><p>Khoảng tin cậy xấp xỉ 95% thể hiện biến động giữa các seed trong mô hình; không phải dự báo thị trường. Hai bộ có thời gian quan sát khác nhau, không dùng chênh lệch giữa hai bộ để kết luận tác động gia hạn.</p></details>
+        </article>
+      </div>
+      <footer>CreatorVault <span>·</span> Mô phỏng tác nhân</footer>
+    </section>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="dialog-head"><div><p class="eyebrow">CreatorVault</p><h2 id="help-title">Về mô hình</h2></div><button id="close-help" class="icon-button" type="button" aria-label="Đóng giới thiệu">×</button></div>
+    <div class="help-content">
+      <p>Mô phỏng các studio vay vốn bằng tài nguyên đã tạo cho game hoặc phim: nhạc nền, bối cảnh, nhân vật và cốt truyện.</p>
+      <h3>Vòng đời khoản vay</h3>
+      <ol class="model-steps"><li>Nhà đầu tư cấp vốn, tài nguyên bị khóa thế chấp.</li><li>Studio dùng vốn để phát triển và nhận doanh thu khi hoàn thành.</li><li>Đến hạn, studio trả nợ hoặc chuyển quyền tài nguyên. Khoản đủ điều kiện được gia hạn một lần.</li><li>Nhà đầu tư chỉ thu được tiền từ tài nguyên khi bán thành công.</li></ol>
+      <h3>Quyết định đến hạn</h3>
+      <p class="muted">C: tiền có thể trả · D: nợ đến hạn · V: lợi ích giữ tài nguyên.</p>
+      <dl class="decision-list"><div><dt>Thiếu tiền, đủ tiến độ</dt><dd>Gia hạn nếu bật chính sách và chưa từng gia hạn; nợ giữ nguyên.</dd></div><div><dt>C &lt; D, không được gia hạn</dt><dd>Vỡ nợ do thiếu tiền.</dd></div><div><dt>C ≥ D và V &lt; D</dt><dd>Vỡ nợ chiến lược.</dd></div><div><dt>C ≥ D và V ≥ D</dt><dd>Trả nợ, giữ tài nguyên.</dd></div></dl>
+      <p class="muted">Bảng trên áp dụng cho cơ chế Quy tắc trả nợ. Khi chọn Tái cơ cấu chiến lược, sau bước xét gia hạn, nhà đầu tư và studio giải trò chơi đề nghị giảm nợ; xem mục Chiến lược.</p>
+      <details class="inline-help"><summary>Chỉ số và phạm vi</summary><p>Tỷ lệ vỡ nợ chỉ tính trên khoản đã đáo hạn và xử lý. Khoản mở hoặc đang gia hạn chưa được tính là trả thành công.</p><p>Dòng tiền chiết khấu ghi nhận giải ngân, trả nợ và tiền bán tài nguyên theo thời điểm thực. Chỉ số này không bằng số dư tiền hay lợi nhuận và chưa định giá khoản vay mở hoặc tồn kho cuối kỳ.</p><p>Tác giả gốc và chủ quyền hiện tại được lưu riêng. Quyền chuyển theo hợp đồng trong mô hình tại hạn cuối, không có thanh lý sớm theo Health Factor.</p><p>Gia hạn là quy tắc đặt trước, không phải kết quả thương lượng cân bằng. “Hoàn thành sau gia hạn” là quan sát thời điểm, chưa chứng minh quan hệ nhân quả.</p></details>
+      <details class="inline-help"><summary>Thông tin kỹ thuật</summary><p>Bản mô phỏng ABM chạy bằng JavaScript, tham khảo cách mô hình hóa của Santa Fe và MesaBasic. Chưa kết nối blockchain, ví hoặc tiền thật.</p><p>Lựa chọn trả nợ so sánh U(trả) = C − D + V và U(giao) = C, với ràng buộc khả năng trả. Cơ chế tái cơ cấu liệt kê Nash thuần và dùng suy luận ngược chọn SPE của trò chơi đáo hạn. Hành vi đấu giá chưa dùng bộ giải cân bằng.</p><p>Tài liệu trong thư mục dự án: <code>docs/MODEL.md</code>, <code>docs/EXTENSIONS.md</code>. Chạy thí nghiệm: <code>node experiments/extensions.mjs</code>.</p></details>
+    </div>
+  </dialog>
+
+  <dialog id="inspect" aria-labelledby="inspect-title">
+    <div class="dialog-head"><div><p class="eyebrow">Chi tiết</p><h2 id="inspect-title">Dữ liệu</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Đóng chi tiết">×</button></div>
+    <dl id="inspect-fields" class="inspect-fields"></dl>
+    <details class="inline-help raw-data"><summary>Dữ liệu gốc</summary><pre id="inspect-content"></pre></details>
+  </dialog>
+</body>
+</html>

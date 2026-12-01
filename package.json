@@ -1,0 +1,16 @@
+{
+  "name": "creatorvault-abm",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Mô phỏng tác nhân về vốn vay thế chấp tài nguyên sáng tạo",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "simulate": "node experiments/extensions.mjs --seeds 30 --out results/extensions",
+    "simulate:extensions": "node experiments/extensions.mjs --seeds 30 --out results/extensions",
+    "simulate:legacy": "node experiments/batch.mjs --seeds 30 --out results",
+    "simulate:game-theory": "node experiments/game-theory.mjs --seeds 30 --out results/game-theory"
+  },
+  "engines": { "node": ">=20" }
+}
